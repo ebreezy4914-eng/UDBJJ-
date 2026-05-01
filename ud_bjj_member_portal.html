@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UD BJJ Club — Member Portal</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1B3A6B;
+    --red: #8B0000;
+    --navy-dark: #152f57;
+    --red-dark: #6f0000;
+    --bg: #ffffff;
+    --bg2: #f7f8fa;
+    --bg3: #eef0f4;
+    --text: #111111;
+    --text2: #555e6e;
+    --text3: #8a94a6;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --radius: 10px;
+    --radius-sm: 7px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1d23;
+      --bg2: #22262e;
+      --bg3: #2a2f3a;
+      --text: #e8eaf0;
+      --text2: #9aa0b0;
+      --text3: #636b7d;
+      --border: rgba(255,255,255,0.10);
+      --border2: rgba(255,255,255,0.20);
+      --shadow: 0 1px 6px rgba(0,0,0,0.4);
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── top bar ── */
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    height: 54px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.3);
+  }
+  .topbar-logo {
+    width: 32px; height: 32px;
+    background: var(--red);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .topbar-title { font-size: 15px; font-weight: 600; flex: 1; }
+  .topbar-sub { font-size: 12px; opacity: .7; }
+  .topbar-officer { margin-left: auto; }
+
+  /* ── layout ── */
+  .page { max-width: 680px; margin: 0 auto; padding: 28px 16px 60px; }
+
+  /* ── card ── */
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  /* ── buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: background .15s, transform .1s;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--bg2); }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn-primary:hover { background: var(--navy-dark); }
+  .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+  .btn-red:hover { background: var(--red-dark); }
+  .btn-sm { padding: 6px 14px; font-size: 13px; }
+  .btn-ghost { border-color: transparent; background: transparent; }
+  .btn-ghost:hover { background: var(--bg2); }
+
+  /* ── forms ── */
+  .fld { margin-bottom: 14px; }
+  .lbl {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--text2); margin-bottom: 5px; letter-spacing: .02em;
+  }
+  input[type=text], input[type=email], input[type=tel],
+  input[type=date], input[type=password], select, textarea {
+    width: 100%; font-family: inherit; font-size: 14px;
+    color: var(--text); background: var(--bg);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(27,58,107,.15);
+  }
+  textarea { resize: vertical; min-height: 76px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .split { grid-template-columns: 1fr; } }
+
+  /* ── section heading ── */
+  .sec-hd {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--navy);
+    border-bottom: 2px solid var(--red);
+    padding-bottom: 5px; margin: 1.1rem 0 .8rem;
+  }
+  .sec-hd:first-child { margin-top: 0; }
+
+  /* ── progress ── */
+  .prog { display: flex; align-items: center; gap: 6px; margin-bottom: 1rem; }
+  .dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    border: 1.5px solid var(--border2);
+    background: var(--bg2); color: var(--text3);
+    flex-shrink: 0; transition: all .2s;
+  }
+  .dot.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .dot.done { background: #2d6a4f; color: #fff; border-color: #2d6a4f; }
+  .line { flex: 1; height: 1.5px; background: var(--border); }
+  .line.done { background: #2d6a4f; }
+  .step-label { font-size: 12px; color: var(--text2); margin-bottom: .8rem; }
+
+  /* ── scroll doc ── */
+  .scroll-doc {
+    max-height: 160px; overflow-y: auto;
+    background: var(--bg2); border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+    font-size: 12.5px; line-height: 1.75; color: var(--text2);
+    margin-bottom: 12px;
+  }
+  .scroll-doc strong { color: var(--text); }
+
+  /* ── checkboxes ── */
+  .chk-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .chk-row input[type=checkbox] {
+    width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px;
+    accent-color: var(--navy); cursor: pointer;
+    border: 0; padding: 0; background: none;
+  }
+  .chk-row label { font-size: 13px; cursor: pointer; line-height: 1.5; color: var(--text); }
+
+  /* ── signature ── */
+  .sig-wrap {
+    border: 1.5px dashed var(--border2); border-radius: var(--radius-sm);
+    height: 100px; position: relative; overflow: hidden;
+    background: var(--bg2); cursor: crosshair;
+  }
+  .sig-wrap canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  .sig-hint {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--text3); pointer-events: none;
+  }
+
+  /* ── alert boxes ── */
+  .box { border-radius: var(--radius-sm); padding: 11px 14px; font-size: 13px; margin: 10px 0; }
+  .box-warn { background: #fff8ef; border-left: 3px solid #f5a623; color: #6b4500; }
+  .box-ok   { background: #edf7f1; border-left: 3px solid #2d9348; color: #1a5c28; }
+  .box-err  { background: #fef0f0; border-left: 3px solid #e24b4a; color: #6b1a1a; }
+  .box-info { background: #eef4fc; border-left: 3px solid var(--navy); color: #1a3a6b; }
+  @media (prefers-color-scheme: dark) {
+    .box-warn { background: #2e2200; color: #e8c97e; }
+    .box-ok   { background: #0f2e1a; color: #7dd4a0; }
+    .box-err  { background: #2e0f0f; color: #f4a5a5; }
+    .box-info { background: #0e1f3a; color: #90b4e8; }
+  }
+
+  /* ── nav row ── */
+  .nav { display: flex; gap: 8px; margin-top: 1.2rem; flex-wrap: wrap; }
+
+  /* ── home grid ── */
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+    gap: 10px; margin: 1rem 0;
+  }
+  .form-card {
+    background: var(--bg); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .form-card-tag { font-size: 11px; font-weight: 700; margin-bottom: 4px; letter-spacing: .05em; }
+  .form-card-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .form-card-sub { font-size: 12px; color: var(--text2); }
+
+  /* ── admin table ── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 700;
+    letter-spacing: .04em; color: var(--text2);
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 9px 10px; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+  .badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 999px; font-size: 11px; font-weight: 600;
+  }
+  .badge-ok   { background: #EAF3DE; color: #27500A; }
+  .badge-pend { background: #FAEEDA; color: #633806; }
+  @media (prefers-color-scheme: dark) {
+    .badge-ok   { background: #1a3d10; color: #a8e08a; }
+    .badge-pend { background: #3d2800; color: #e8c070; }
+  }
+
+  /* ── stat cards ── */
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr));
+    gap: 10px; margin-bottom: 1.2rem;
+  }
+  .stat-card {
+    background: var(--bg2); border-radius: var(--radius-sm); padding: 12px 16px;
+  }
+  .stat-card .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; font-weight: 600; letter-spacing:.03em; }
+  .stat-card .stat-val { font-size: 26px; font-weight: 700; color: var(--navy); }
+
+  /* ── tabs ── */
+  .tab-bar { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 1.2rem; }
+  .tab {
+    padding: 9px 16px; font-size: 13px; font-weight: 600;
+    border: none; background: none; color: var(--text2);
+    cursor: pointer; border-bottom: 2.5px solid transparent;
+    transition: color .15s; white-space: nowrap;
+  }
+  .tab.active { color: var(--navy); border-bottom-color: var(--navy); }
+
+  /* ── modal overlay (no position:fixed — faux viewport) ── */
+  .modal-overlay {
+    min-height: 100vh; background: rgba(0,0,0,.5);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal {
+    background: var(--bg); border-radius: var(--radius);
+    padding: 28px; max-width: 420px; width: 100%;
+    box-shadow: 0 8px 32px rgba(0,0,0,.25);
+  }
+  .modal h2 { font-size: 17px; margin-bottom: 6px; color: var(--navy); }
+  .modal p  { font-size: 13px; color: var(--text2); margin-bottom: 16px; }
+
+  /* ── footer ── */
+  .footer {
+    text-align: center; font-size: 11px; color: var(--text3);
+    margin-top: 40px; padding-top: 16px;
+    border-top: 0.5px solid var(--border);
+  }
+
+  /* ── misc ── */
+  .tbl-wrap { overflow-x: auto; }
+  .info-summary {
+    background: var(--bg2); border-radius: var(--radius-sm);
+    padding: 12px 14px; font-size: 13px; line-height: 1.9;
+    margin-bottom: 1rem;
+  }
+  .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0); }
+</style>
+</head>
+<body>
+
+<h1 class="sr-only">University of Dayton BJJ Club Member Portal — Complete required forms online</h1>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-logo">BJJ</div>
+  <div>
+    <div class="topbar-title">UD BJJ Club</div>
+    <div class="topbar-sub">Member Portal</div>
+  </div>
+  <button class="btn btn-sm topbar-officer" id="officerBtn" onclick="showAdminLogin()" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)">Officer Login</button>
+</div>
+
+<div class="page" id="app"></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────────
+const SK = 'udbjj_subs_v3';
+const CK = 'udbjj_cfg_v3';
+
+let S = {
+  view: 'home',         // home | form | done | admin | adminlogin
+  adminTab: 0,
+  step: 0,
+  fd: {},
+  sig: null,
+  sigCanvas: null,
+  sigCtx: null,
+  subs: [],
+  cfg: { adminEmail: '', adminPassword: '', configured: false },
+  lastSub: null,
+};
+
+function load() {
+  try { const a = localStorage.getItem(SK); if (a) S.subs = JSON.parse(a); } catch(e) {}
+  try { const b = localStorage.getItem(CK); if (b) S.cfg = { ...S.cfg, ...JSON.parse(b) }; } catch(e) {}
+}
+function saveSubs() { try { localStorage.setItem(SK, JSON.stringify(S.subs)); } catch(e) {} }
+function saveCfg()  { try { localStorage.setItem(CK, JSON.stringify(S.cfg));  } catch(e) {} }
+
+// ── DOM helpers ───────────────────────────────────────────────────────────────
+function h(tag, props = {}, kids = []) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === 'html') e.innerHTML = v;
+    else e[k] = v;
+  }
+  for (const c of kids) {
+    if (c == null) continue;
+    if (typeof c === 'string') e.appendChild(document.createTextNode(c));
+    else e.appendChild(c);
+  }
+  return e;
+}
+const div  = (p, k) => h('div',  p, k);
+const span = (t, s = {}) => h('span', { style: s }, [t]);
+function btn(label, cls, cb, extra = {}) {
+  const b = h('button', { className: 'btn ' + cls, ...extra }, [label]);
+  if (cb) b.onclick = cb;
+  return b;
+}
+
+// ── Render router ─────────────────────────────────────────────────────────────
+const STEPS = ['Your Info', 'Liability Waiver', 'Assumption of Risk', 'Code of Conduct', 'Onboarding', 'Sign & Submit'];
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  const officerBtn = document.getElementById('officerBtn');
+
+  if (S.view === 'admin') {
+    officerBtn.textContent = 'Exit Admin';
+    officerBtn.onclick = () => { S.view = 'home'; render(); };
+    app.appendChild(vAdmin());
+  } else if (S.view === 'form') {
+    officerBtn.textContent = 'Officer Login';
+    officerBtn.onclick = showAdminLogin;
+    app.appendChild(vForm());
+  } else if (S.view === 'done') {
+    officerBtn.textContent = 'Officer Login';
+    officerBtn.onclick = showAdminLogin;
+    app.appendChild(vDone());
+  } else {
+    officerBtn.textContent = 'Officer Login';
+    officerBtn.onclick = showAdminLogin;
+    app.appendChild(vHome());
+  }
+
+  app.appendChild(h('div', { className: 'footer' }, [
+    'University of Dayton BJJ Club · Member Portal · v2.0',
+    h('br'),
+    'For assistance contact your club officer. Not a substitute for legal counsel.'
+  ]));
+}
+
+function scrollTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Admin login ───────────────────────────────────────────────────────────────
+function showAdminLogin() {
+  if (!S.cfg.configured) {
+    // First-time setup
+    const pw = prompt('Create an admin password (you\'ll use this to log in each time):');
+    if (!pw) return;
+    const email = prompt('Enter your email address.\n\nWhen a member submits their forms, your mail app will open pre-filled with their details:');
+    if (!email || !email.includes('@')) { alert('Please enter a valid email address.'); return; }
+    S.cfg.adminPassword = pw;
+    S.cfg.adminEmail = email;
+    S.cfg.configured = true;
+    saveCfg();
+    alert('✓ Portal configured!\n\nPassword saved.\nNotification email: ' + email + '\n\nYou can update these any time in the admin Email Settings tab.');
+    S.view = 'admin';
+    render();
+  } else {
+    const pw = prompt('Enter admin password:');
+    if (pw === null) return;
+    if (pw === S.cfg.adminPassword) {
+      S.view = 'admin';
+      render();
+    } else {
+      alert('Incorrect password.');
+    }
+  }
+}
+
+// ── HOME ──────────────────────────────────────────────────────────────────────
+function vHome() {
+  const d = div({});
+
+  // Hero
+  const hero = div({ style: { textAlign: 'center', padding: '1.5rem 0 1rem' } });
+  hero.appendChild(div({ style: { fontSize: '11px', fontWeight: '700', letterSpacing: '.1em', color: 'var(--red)', textTransform: 'uppercase', marginBottom: '4px' } }, ['University of Dayton']));
+  hero.appendChild(div({ style: { fontSize: '26px', fontWeight: '700', color: 'var(--navy)', marginBottom: '6px' } }, ['BJJ Club — Member Portal']));
+  hero.appendChild(div({ style: { fontSize: '14px', color: 'var(--text2)' } }, ['Complete all four required forms before your first training session.']));
+  d.appendChild(hero);
+
+  // Form cards
+  const grid = div({ className: 'form-grid' });
+  [
+    ['Liability Waiver', 'Release of liability, indemnification & medical consent', '#8B0000'],
+    ['Assumption of Risk', 'BJJ-specific risk disclosure including chokes & joint locks', '#8B0000'],
+    ['Code of Conduct', 'Tap policy, ego-free rolling, hygiene & safety rules', '#1B3A6B'],
+    ['Onboarding Form', 'Experience level, belt rank & medical disclosure', '#1B3A6B'],
+  ].forEach(([title, sub, color]) => {
+    const c = div({ className: 'form-card', style: { borderLeft: `3px solid ${color}` } });
+    c.appendChild(div({ className: 'form-card-tag', style: { color } }, ['Required']));
+    c.appendChild(div({ className: 'form-card-title' }, [title]));
+    c.appendChild(div({ className: 'form-card-sub' }, [sub]));
+    grid.appendChild(c);
+  });
+  d.appendChild(grid);
+
+  d.appendChild(div({ className: 'box box-warn' }, [
+    h('strong', {}, ['All four forms plus an electronic signature are required before training.']),
+    ' Completion takes approximately 5–8 minutes. You cannot train until your forms are on file with a club officer.'
+  ]));
+
+  const row = div({ style: { display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '1rem' } });
+  row.appendChild(btn('Start member forms  →', 'btn-primary', () => {
+    S.view = 'form'; S.step = 0; S.fd = {}; S.sig = null;
+    render(); scrollTop();
+  }));
+  d.appendChild(row);
+
+  return d;
+}
+
+// ── FORM ──────────────────────────────────────────────────────────────────────
+function vForm() {
+  const d = div({});
+
+  // Progress bar
+  const prog = div({ className: 'prog' });
+  STEPS.forEach((s, i) => {
+    const cls = 'dot' + (i < S.step ? ' done' : i === S.step ? ' active' : '');
+    prog.appendChild(h('div', { className: cls }, [i < S.step ? '✓' : String(i + 1)]));
+    if (i < STEPS.length - 1) prog.appendChild(div({ className: 'line' + (i < S.step ? ' done' : '') }));
+  });
+  d.appendChild(prog);
+  d.appendChild(div({ className: 'step-label' }, [`Step ${S.step + 1} of ${STEPS.length} — ${STEPS[S.step]}`]));
+
+  const stepFns = [sInfo, sWaiver, sRisk, sConduct, sOnboard, sSign];
+  d.appendChild(stepFns[S.step]());
+  return d;
+}
+
+// form helpers
+function fld(label, id, type = 'text', ph = '', req = true) {
+  const w = div({ className: 'fld' });
+  w.appendChild(h('label', { className: 'lbl', htmlFor: id }, [label + (req ? ' *' : '')]));
+  let inp;
+  if (type === 'textarea') {
+    inp = h('textarea', { id, placeholder: ph });
+    inp.value = S.fd[id] || '';
+  } else {
+    inp = h('input', { type, id, placeholder: ph });
+    inp.value = S.fd[id] || '';
+  }
+  inp.addEventListener('input', () => { S.fd[id] = inp.value; });
+  w.appendChild(inp);
+  return w;
+}
+
+function sfld(label, id, opts, req = true) {
+  const w = div({ className: 'fld' });
+  w.appendChild(h('label', { className: 'lbl', htmlFor: id }, [label + (req ? ' *' : '')]));
+  const sel = h('select', { id });
+  sel.appendChild(h('option', { value: '' }, ['— Select —']));
+  opts.forEach(([v, t]) => {
+    const o = h('option', { value: v }, [t]);
+    if (S.fd[id] === v) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', () => { S.fd[id] = sel.value; });
+  w.appendChild(sel);
+  return w;
+}
+
+function chk(id, label) {
+  const r = div({ className: 'chk-row' });
+  const cb = h('input', { type: 'checkbox', id });
+  if (S.fd[id]) cb.checked = true;
+  cb.addEventListener('change', () => { S.fd[id] = cb.checked; });
+  r.appendChild(cb);
+  r.appendChild(h('label', { htmlFor: id }, [label]));
+  return r;
+}
+
+function navRow(back, next) {
+  const r = div({ className: 'nav' });
+  if (back) r.appendChild(btn('← Back', '', () => { S.step = Math.max(0, S.step - 1); render(); scrollTop(); }));
+  if (next) r.appendChild(btn('Continue →', 'btn-primary', () => { if (validate()) { S.step++; render(); scrollTop(); } }));
+  return r;
+}
+
+// ── Step 0: Personal Info ─────────────────────────────────────────────────────
+function sInfo() {
+  const d = div({ className: 'card' });
+  d.appendChild(div({ className: 'sec-hd' }, ['Personal information']));
+  const s1 = div({ className: 'split' });
+  s1.appendChild(fld('First name', 'firstName', 'text', 'John'));
+  s1.appendChild(fld('Last name', 'lastName', 'text', 'Doe'));
+  d.appendChild(s1);
+  const s2 = div({ className: 'split' });
+  s2.appendChild(fld('Date of birth', 'dob', 'date'));
+  s2.appendChild(fld('UD Student ID', 'studentId', 'text', 'e.g. 123456', false));
+  d.appendChild(s2);
+  const s3 = div({ className: 'split' });
+  s3.appendChild(fld('Email address', 'email', 'email', 'you@udayton.edu'));
+  s3.appendChild(fld('Phone number', 'phone', 'tel', '(937) 555-0100'));
+  d.appendChild(s3);
+  d.appendChild(div({ className: 'sec-hd' }, ['Emergency contact']));
+  const s4 = div({ className: 'split' });
+  s4.appendChild(fld('Contact name', 'ecName', 'text', 'Full name'));
+  s4.appendChild(fld('Contact phone', 'ecPhone', 'tel', '(555) 555-5555'));
+  d.appendChild(s4);
+  d.appendChild(fld('Relationship to you', 'ecRelation', 'text', 'e.g. Parent, Spouse'));
+  d.appendChild(navRow(false, true));
+  return d;
+}
+
+// ── Step 1: Liability Waiver ──────────────────────────────────────────────────
+function sWaiver() {
+  const d = div({ className: 'card' });
+  d.appendChild(div({ className: 'sec-hd' }, ['Liability Waiver & Release of Liability']));
+  const sc = div({ className: 'scroll-doc' });
+  sc.innerHTML = `<strong>READ CAREFULLY — this document releases important legal rights.</strong><br><br>
+This Agreement is entered into between the undersigned individual ("Participant") and the University of Dayton BJJ Club ("Club"), a registered student organization under the University of Dayton, Dayton, Ohio.<br><br>
+<strong>Voluntary participation.</strong> I confirm my participation is entirely voluntary. I have not been coerced or misled. I am participating of my own free will with full knowledge of the nature of the Activity.<br><br>
+<strong>Assumption of risk.</strong> I understand and expressly assume ALL risks of Brazilian Jiu-Jitsu training, including but not limited to: muscle strains, sprains, bone fractures; joint injuries from armbars, kimuras, heel hooks, and other joint locks; injuries from choke holds including temporary loss of consciousness and potential neurological effects; head and neck injuries including concussion and cervical spine injury; <strong>paralysis, permanent disability, and DEATH</strong>. These risks exist even when proper safety procedures are followed and cannot be entirely eliminated.<br><br>
+<strong>Release of liability.</strong> I hereby RELEASE, WAIVE, DISCHARGE, AND COVENANT NOT TO SUE: the University of Dayton, its Board of Trustees, officers, employees, and agents; the UD BJJ Club, its officers, members, student instructors, and volunteers; and any facility owner — from any and all claims, demands, causes of action, damages, or liability arising from my participation, including claims arising from their NEGLIGENCE, except in cases of gross negligence, reckless conduct, or intentional misconduct as determined by applicable law.<br><br>
+<strong>Indemnification.</strong> I agree to indemnify and hold harmless all Released Parties from any claims, suits, damages, costs, or expenses arising from my participation, violation of Club rules, or injuries I cause to others.<br><br>
+<strong>Medical authorization.</strong> I confirm I am in adequate physical health to participate. I authorize Club officers to seek emergency medical care on my behalf if I am incapacitated. I acknowledge medical costs are my sole responsibility.<br><br>
+<strong>Governing law:</strong> State of Ohio. Jurisdiction: Montgomery County, Ohio.`;
+  d.appendChild(sc);
+  [
+    ['wv1', 'I have read and understand this Liability Waiver in full'],
+    ['wv2', 'I understand I am giving up the right to sue for negligence'],
+    ['wv3', 'I acknowledge the risk of injury, paralysis, and DEATH from BJJ training'],
+    ['wv4', 'I am signing voluntarily without duress or coercion'],
+    ['wv5', 'I am 18 or older, OR my parent/guardian has provided separate written consent'],
+  ].forEach(([id, label]) => d.appendChild(chk(id, label)));
+  d.appendChild(navRow(true, true));
+  return d;
+}
+
+// ── Step 2: Assumption of Risk ────────────────────────────────────────────────
+function sRisk() {
+  const d = div({ className: 'card' });
+  d.appendChild(div({ className: 'sec-hd' }, ['Assumption of Risk Agreement']));
+  const sc = div({ className: 'scroll-doc' });
+  sc.innerHTML = `This is a standalone risk acknowledgment for Brazilian Jiu-Jitsu training at the UD BJJ Club.<br><br>
+<strong>Joint lock injuries.</strong> BJJ includes armbars, kimuras, americanas, heel hooks, kneebars, toe holds, and wrist locks. Failure to tap in time can result in ligament tears, dislocations, and fractures, including permanent joint damage.<br><br>
+<strong>Choking and strangulation techniques.</strong> BJJ includes rear naked chokes, triangle chokes, guillotines, and many others that restrict blood flow or airflow. Loss of consciousness can occur if applied beyond submission. Repeated or prolonged chokes carry neurological risk.<br><br>
+<strong>Head and neck injuries.</strong> Ground fighting, takedowns, and positional transitions expose the head and neck to impact and torque. Concussion, cervical strain, disc herniation, and spinal cord injury are known risks.<br><br>
+<strong>Cardiovascular risk.</strong> BJJ is highly aerobic and anaerobic. Participants with undisclosed cardiovascular conditions, hypertension, or systemic conditions may be at elevated risk of cardiac events during training.<br><br>
+<strong>Skin and infectious disease.</strong> Grappling creates conditions for transmission of ringworm, MRSA, staph, herpes gladiatorum, and other infections. Open wounds or compromised skin dramatically increase this risk.<br><br>
+<strong>General orthopedic risk.</strong> Sprains, strains, muscle tears, bruising, abrasions, and rib injuries are common in training and sparring, even in conservative, controlled sessions.<br><br>
+<strong>Training partner risk.</strong> Injuries may result from training partner actions, including accidental, negligent, or reckless behavior, even by experienced practitioners.`;
+  d.appendChild(sc);
+  [
+    ['ar1', 'I acknowledge the risk of joint injuries from locks and submissions'],
+    ['ar2', 'I acknowledge the risk of chokes including temporary loss of consciousness'],
+    ['ar3', 'I acknowledge the risk of head and neck injuries including concussion and spinal injury'],
+    ['ar4', 'I acknowledge cardiovascular and exertional risks during BJJ training'],
+    ['ar5', 'I acknowledge the risk of skin infections and communicable diseases from grappling contact'],
+    ['ar6', 'I am voluntarily participating with full knowledge of all risks described above'],
+  ].forEach(([id, label]) => d.appendChild(chk(id, label)));
+  d.appendChild(navRow(true, true));
+  return d;
+}
+
+// ── Step 3: Code of Conduct ───────────────────────────────────────────────────
+function sConduct() {
+  const d = div({ className: 'card' });
+  d.appendChild(div({ className: 'sec-hd' }, ['Code of Conduct']));
+  const sc = div({ className: 'scroll-doc' });
+  sc.innerHTML = `<strong>THE TAP — most important rule, no exceptions.</strong> Tap immediately upon feeling discomfort from any submission. The person applying must release IMMEDIATELY upon any tap or verbal signal ("tap," "stop," "I'm done"). Failure to release after a tap is grounds for permanent expulsion from the Club.<br><br>
+<strong>Respect.</strong> Treat all members, guests, and instructors with dignity and respect at all times, regardless of rank, gender, age, or background. Verbal abuse, trash talk, intimidation, harassment, or discrimination of any kind is strictly prohibited.<br><br>
+<strong>Ego-free rolling.</strong> Train to learn, not to dominate or embarrass training partners. More experienced members must exercise restraint with beginners. Using disproportionate strength or speed against less experienced partners is subject to instructor correction and disciplinary action.<br><br>
+<strong>Hygiene.</strong> Gi and training attire must be clean and freshly laundered before every session. No training with open wounds, active skin infections, or suspected communicable conditions. Fingernails and toenails must be kept short. No street shoes on the mat. Wear footwear when off the mat.<br><br>
+<strong>Instructor authority.</strong> All members must comply with the reasonable instructions of the supervising instructor. Raise disagreements respectfully after class, not during training.<br><br>
+<strong>Substances.</strong> No training under the influence of alcohol, cannabis, or any substance impairing judgment or coordination. Any member appearing impaired will be removed from training immediately.<br><br>
+<strong>Disciplinary actions.</strong> Minor violations result in verbal then written warnings. Serious violations — refusing to release a tap, intentional injury, harassment — may result in immediate suspension or permanent removal from the Club.`;
+  d.appendChild(sc);
+  [
+    ['cc1', 'I will tap immediately and without hesitation when a submission is applied'],
+    ['cc2', 'I will release ALL submissions immediately upon any tap or verbal signal'],
+    ['cc3', 'I will train with respect, control, and without excessive ego or force'],
+    ['cc4', 'I will maintain proper hygiene and wear clean, laundered training attire'],
+    ['cc5', 'I will comply with instructor authority during all training sessions'],
+    ['cc6', 'I will not train under the influence of alcohol or any impairing substance'],
+    ['cc7', 'I understand violations may result in suspension or permanent removal from the Club'],
+  ].forEach(([id, label]) => d.appendChild(chk(id, label)));
+  d.appendChild(navRow(true, true));
+  return d;
+}
+
+// ── Step 4: Onboarding ────────────────────────────────────────────────────────
+function sOnboard() {
+  const d = div({ className: 'card' });
+  d.appendChild(div({ className: 'sec-hd' }, ['Experience & background']));
+  d.appendChild(sfld('BJJ / grappling experience', 'experience', [
+    ['none', 'None — complete beginner'],
+    ['under6', 'Less than 6 months'],
+    ['6to12', '6 months to 1 year'],
+    ['1to2', '1–2 years'],
+    ['over2', 'More than 2 years'],
+  ]));
+  d.appendChild(sfld('Current belt rank', 'beltRank', [
+    ['none', 'No belt / White belt'],
+    ['white', 'White belt'],
+    ['blue', 'Blue belt'],
+    ['purple', 'Purple belt'],
+    ['brown', 'Brown belt'],
+    ['black', 'Black belt'],
+  ]));
+  d.appendChild(fld('Gym / academy where belt was earned (if any)', 'priorGym', 'text', 'e.g. Gracie Barra Dayton', false));
+  d.appendChild(fld('Prior grappling arts (wrestling, judo, sambo, etc.)', 'priorArts', 'text', 'e.g. 2 years high school wrestling', false));
+  d.appendChild(div({ className: 'sec-hd' }, ['Medical disclosure']));
+  d.appendChild(fld('Current injuries, medical conditions, or physical limitations', 'medConditions', 'textarea', 'Describe any conditions — or write "None"'));
+  d.appendChild(fld('Medications that may affect training, coordination, or reaction time', 'medications', 'textarea', 'List medications — or write "None"'));
+  d.appendChild(chk('medClear', 'I understand it is my responsibility to obtain physician clearance if I have any medical condition that may affect my ability to train safely, and to disclose relevant conditions to the supervising instructor before each session.'));
+  d.appendChild(navRow(true, true));
+  return d;
+}
+
+// ── Step 5: Sign & Submit ─────────────────────────────────────────────────────
+function sSign() {
+  const d = div({ className: 'card' });
+  d.appendChild(div({ className: 'sec-hd' }, ['Review your submission']));
+
+  const fd = S.fd;
+  const summary = div({ className: 'info-summary' });
+  summary.innerHTML = `
+    <strong>Name:</strong> ${fd.firstName || ''} ${fd.lastName || ''} &nbsp;·&nbsp;
+    <strong>Email:</strong> ${fd.email || ''}<br>
+    <strong>DOB:</strong> ${fd.dob || ''} &nbsp;·&nbsp;
+    <strong>Student ID:</strong> ${fd.studentId || 'N/A'}<br>
+    <strong>Emergency contact:</strong> ${fd.ecName || ''} (${fd.ecRelation || ''}) — ${fd.ecPhone || ''}<br>
+    <strong>BJJ experience:</strong> ${fd.experience || ''} &nbsp;·&nbsp;
+    <strong>Belt rank:</strong> ${fd.beltRank || ''}<br>
+    <strong>Medical:</strong> ${fd.medConditions || '—'}`;
+  d.appendChild(summary);
+
+  d.appendChild(div({ className: 'sec-hd' }, ['Electronic signature']));
+  d.appendChild(div({ style: { fontSize: '13px', color: 'var(--text2)', marginBottom: '8px' } }, [
+    'Draw your signature in the box below. By signing, you confirm that all information provided is accurate and that you agree to all four documents submitted above.'
+  ]));
+
+  const sigWrap = div({ className: 'sig-wrap', id: 'sigWrap' });
+  const hint = div({ className: 'sig-hint' }, ['Draw signature here']);
+  sigWrap.appendChild(hint);
+  d.appendChild(sigWrap);
+
+  const row1 = div({ style: { display: 'flex', gap: '8px', marginTop: '8px', alignItems: 'center', flexWrap: 'wrap' } });
+  row1.appendChild(btn('Clear signature', 'btn-sm', () => {
+    if (S.sigCtx && S.sigCanvas) S.sigCtx.clearRect(0, 0, S.sigCanvas.width, S.sigCanvas.height);
+    S.sig = null; hint.style.display = 'flex';
+  }));
+  row1.appendChild(div({ style: { fontSize: '12px', color: 'var(--text3)' } }, [
+    'Date: ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  ]));
+  d.appendChild(row1);
+
+  d.appendChild(navRow(true, false));
+
+  const subBtn = btn('Submit all forms  →', 'btn-primary', () => doSubmit());
+  subBtn.style.marginTop = '1rem';
+  d.appendChild(subBtn);
+
+  // Init canvas after DOM insertion
+  setTimeout(() => {
+    const wrap = document.getElementById('sigWrap');
+    if (!wrap) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = wrap.clientWidth || 580;
+    canvas.height = 100;
+    wrap.appendChild(canvas);
+    S.sigCanvas = canvas;
+    S.sigCtx = canvas.getContext('2d');
+    S.sigCtx.strokeStyle = '#1B3A6B';
+    S.sigCtx.lineWidth = 2.5;
+    S.sigCtx.lineCap = 'round';
+    S.sigCtx.lineJoin = 'round';
+
+    let drawing = false, last = null;
+    function pos(e) {
+      const r = canvas.getBoundingClientRect();
+      const src = e.touches ? e.touches[0] : e;
+      return {
+        x: (src.clientX - r.left) * (canvas.width / r.width),
+        y: (src.clientY - r.top) * (canvas.height / r.height)
+      };
+    }
+    canvas.addEventListener('mousedown', e => { drawing = true; last = pos(e); hint.style.display = 'none'; });
+    canvas.addEventListener('mousemove', e => {
+      if (!drawing) return;
+      const p = pos(e);
+      S.sigCtx.beginPath(); S.sigCtx.moveTo(last.x, last.y); S.sigCtx.lineTo(p.x, p.y); S.sigCtx.stroke();
+      last = p;
+    });
+    canvas.addEventListener('mouseup', () => { drawing = false; if (S.sigCanvas) S.sig = S.sigCanvas.toDataURL(); });
+    canvas.addEventListener('mouseleave', () => { if (drawing) { drawing = false; if (S.sigCanvas) S.sig = S.sigCanvas.toDataURL(); } });
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; last = pos(e); hint.style.display = 'none'; }, { passive: false });
+    canvas.addEventListener('touchmove', e => {
+      e.preventDefault();
+      if (!drawing) return;
+      const p = pos(e);
+      S.sigCtx.beginPath(); S.sigCtx.moveTo(last.x, last.y); S.sigCtx.lineTo(p.x, p.y); S.sigCtx.stroke();
+      last = p;
+    }, { passive: false });
+    canvas.addEventListener('touchend', () => { drawing = false; if (S.sigCanvas) S.sig = S.sigCanvas.toDataURL(); });
+  }, 80);
+
+  return d;
+}
+
+// ── Validation ────────────────────────────────────────────────────────────────
+function validate() {
+  const rules = {
+    0: () => {
+      const req = ['firstName', 'lastName', 'dob', 'email', 'phone', 'ecName', 'ecPhone', 'ecRelation'];
+      const miss = req.filter(k => !S.fd[k] || !S.fd[k].toString().trim());
+      if (miss.length) { alert('Please fill in all required fields (marked with *).'); return false; }
+      if (!S.fd.email.includes('@')) { alert('Please enter a valid email address.'); return false; }
+      return true;
+    },
+    1: () => {
+      const req = ['wv1','wv2','wv3','wv4','wv5'];
+      if (req.some(k => !S.fd[k])) { alert('Please check all acknowledgment boxes in the Liability Waiver before continuing.'); return false; }
+      return true;
+    },
+    2: () => {
+      const req = ['ar1','ar2','ar3','ar4','ar5','ar6'];
+      if (req.some(k => !S.fd[k])) { alert('Please check all acknowledgment boxes in the Assumption of Risk before continuing.'); return false; }
+      return true;
+    },
+    3: () => {
+      const req = ['cc1','cc2','cc3','cc4','cc5','cc6','cc7'];
+      if (req.some(k => !S.fd[k])) { alert('Please check all acknowledgment boxes in the Code of Conduct before continuing.'); return false; }
+      return true;
+    },
+    4: () => {
+      if (!S.fd.experience || !S.fd.beltRank) { alert('Please select your experience level and belt rank.'); return false; }
+      if (!S.fd.medConditions || !S.fd.medConditions.trim()) { alert('Please fill in the medical conditions field (write "None" if none apply).'); return false; }
+      if (!S.fd.medClear) { alert('Please check the medical clearance acknowledgment.'); return false; }
+      return true;
+    },
+  };
+  return rules[S.step] ? rules[S.step]() : true;
+}
+
+// ── Submit ────────────────────────────────────────────────────────────────────
+function doSubmit() {
+  const allChks = ['wv1','wv2','wv3','wv4','wv5','ar1','ar2','ar3','ar4','ar5','ar6','cc1','cc2','cc3','cc4','cc5','cc6','cc7','medClear'];
+  if (allChks.some(k => !S.fd[k])) {
+    alert('Some required acknowledgments are incomplete. Please go back and review each form section.');
+    return;
+  }
+  if (!S.sig) { alert('Please draw your signature in the box above before submitting.'); return; }
+
+  const sub = {
+    id: 'UD-' + Date.now(),
+    ts: new Date().toISOString(),
+    data: { ...S.fd },
+    sig: S.sig,
+  };
+  S.subs.push(sub);
+  saveSubs();
+  S.lastSub = sub;
+  sendEmailNotification(sub);
+  S.view = 'done';
+  render();
+  scrollTop();
+}
+
+function sendEmailNotification(sub) {
+  if (!S.cfg.adminEmail) return;
+  const fd = sub.data;
+  const body = encodeURIComponent(
+`New UD BJJ Club member submission received.
+
+SUBMISSION DETAILS
+ID: ${sub.id}
+Date: ${new Date(sub.ts).toLocaleString()}
+
+PERSONAL INFORMATION
+Name: ${fd.firstName} ${fd.lastName}
+Email: ${fd.email}
+Phone: ${fd.phone}
+Date of Birth: ${fd.dob}
+Student ID: ${fd.studentId || 'N/A'}
+
+EMERGENCY CONTACT
+${fd.ecName} (${fd.ecRelation}) — ${fd.ecPhone}
+
+EXPERIENCE & BACKGROUND
+BJJ Experience: ${fd.experience}
+Belt Rank: ${fd.beltRank}
+Prior Gym: ${fd.priorGym || 'N/A'}
+Prior Grappling Arts: ${fd.priorArts || 'N/A'}
+
+MEDICAL DISCLOSURE
+Conditions/Limitations: ${fd.medConditions}
+Medications: ${fd.medications || 'None'}
+
+ACKNOWLEDGMENTS COMPLETED
+Liability Waiver (5 items): ALL CONFIRMED
+Assumption of Risk (6 items): ALL CONFIRMED
+Code of Conduct (7 items): ALL CONFIRMED
+Medical clearance acknowledgment: CONFIRMED
+Electronic signature: YES
+
+Total: 20/20 acknowledgments confirmed.
+
+---
+Log into the Officer admin panel to download a PDF copy of this submission.
+Keep on file for a minimum of 3 years per Club policy.
+
+— UD BJJ Club Member Portal`
+  );
+  const subject = encodeURIComponent(`New BJJ Club member: ${fd.firstName} ${fd.lastName} [${sub.id}]`);
+  window.location.href = `mailto:${S.cfg.adminEmail}?subject=${subject}&body=${body}`;
+}
+
+// ── DONE ──────────────────────────────────────────────────────────────────────
+function vDone() {
+  const sub = S.lastSub || {};
+  const fd = sub.data || {};
+  const d = div({});
+
+  d.appendChild(div({ className: 'box box-ok', style: { fontSize: '15px', marginBottom: '1rem' } }, [
+    h('strong', {}, ['All forms submitted — you\'re on record.']),
+    h('br'),
+    span(`Submission ID: ${sub.id} · ${new Date(sub.ts).toLocaleString()}`, { fontSize: '13px' }),
+  ]));
+
+  const card = div({ className: 'card' });
+  card.appendChild(div({ className: 'sec-hd' }, ['What was submitted']));
+  card.appendChild(h('ul', { style: { fontSize: '13px', lineHeight: '2.1', paddingLeft: '1.2rem', marginTop: '8px' } }, [
+    h('li', {}, ['Liability Waiver & Release of Liability']),
+    h('li', {}, ['Assumption of Risk Agreement']),
+    h('li', {}, ['Code of Conduct']),
+    h('li', {}, ['Member Onboarding Form']),
+    h('li', {}, ['Electronic signature']),
+  ]));
+  card.appendChild(div({ style: { marginTop: '1rem', fontSize: '13px', color: 'var(--text2)' } }, [
+    'Your forms are saved and on file. A club officer will verify your record before your first session. ',
+    h('strong', {}, ['Bring a photo ID to training.']),
+  ]));
+  d.appendChild(card);
+
+  const row = div({ style: { display: 'flex', gap: '10px', marginTop: '1rem', flexWrap: 'wrap' } });
+  row.appendChild(btn('Download / print my PDF', 'btn-primary', () => printSub(sub)));
+  row.appendChild(btn('← Back to home', '', () => { S.view = 'home'; render(); scrollTop(); }));
+  d.appendChild(row);
+  return d;
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────────────────
+function vAdmin() {
+  const d = div({});
+
+  const bar = div({ className: 'tab-bar' });
+  ['Submissions', 'Email & Settings'].forEach((t, i) => {
+    const tb = h('button', { className: 'tab' + (S.adminTab === i ? ' active' : '') }, [t]);
+    tb.onclick = () => { S.adminTab = i; render(); };
+    bar.appendChild(tb);
+  });
+  d.appendChild(bar);
+
+  d.appendChild(S.adminTab === 0 ? tabSubs() : tabSettings());
+  return d;
+}
+
+function tabSubs() {
+  const d = div({});
+  const total = S.subs.length;
+  const week  = S.subs.filter(s => Date.now() - new Date(s.ts) < 7 * 86400000).length;
+
+  const sg = div({ className: 'stat-grid' });
+  [['Total members on file', total, '#1B3A6B'], ['Joined this week', week, '#2d6a4f'], ['Waivers complete', total, '#8B0000']].forEach(([label, val, color]) => {
+    const c = div({ className: 'stat-card' });
+    c.appendChild(div({ className: 'stat-label' }, [label]));
+    c.appendChild(div({ className: 'stat-val', style: { color } }, [String(val)]));
+    sg.appendChild(c);
+  });
+  d.appendChild(sg);
+
+  if (!S.cfg.adminEmail) {
+    d.appendChild(div({ className: 'box box-warn' }, [
+      h('strong', {}, ['No email address configured.']),
+      ' Go to the Email & Settings tab to add your email so you receive submission notifications.',
+    ]));
+  } else {
+    d.appendChild(div({ className: 'box box-ok', style: { marginBottom: '1rem' } }, [
+      `Submission notifications → ${S.cfg.adminEmail}`
+    ]));
+  }
+
+  if (total === 0) {
+    d.appendChild(div({ style: { textAlign: 'center', padding: '2.5rem', color: 'var(--text3)', fontSize: '14px' } }, [
+      'No submissions yet.',
+      h('br'),
+      'Share this page URL with new members and they\'ll complete their forms here.'
+    ]));
+    return d;
+  }
+
+  const wrap = div({ className: 'tbl-wrap' });
+  const tbl = h('table');
+  tbl.innerHTML = `<thead><tr>
+    <th>Member</th><th>Date</th><th>Experience</th><th>Belt</th><th>Status</th><th></th>
+  </tr></thead>`;
+  const tbody = document.createElement('tbody');
+  [...S.subs].reverse().forEach(sub => {
+    const fd = sub.data || {};
+    const tr = h('tr');
+    tr.innerHTML = `
+      <td>
+        <div style="font-weight:600">${fd.firstName || ''} ${fd.lastName || ''}</div>
+        <div style="font-size:11px;color:var(--text3)">${fd.email || ''}</div>
+      </td>
+      <td style="font-size:12px;white-space:nowrap">${new Date(sub.ts).toLocaleDateString()}</td>
+      <td style="font-size:12px">${fd.experience || ''}</td>
+      <td style="font-size:12px">${fd.beltRank || ''}</td>
+      <td><span class="badge badge-ok">Complete</span></td>
+      <td></td>`;
+    const pb = btn('PDF', 'btn-sm', () => printSub(sub));
+    tr.lastElementChild.appendChild(pb);
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  wrap.appendChild(tbl);
+  d.appendChild(wrap);
+
+  const clr = btn('Clear all submissions', 'btn-sm', () => {
+    if (confirm('Delete ALL submission records? This cannot be undone.\n\nMake sure you have downloaded all PDFs first.')) {
+      S.subs = []; saveSubs(); render();
+    }
+  });
+  clr.style.cssText = 'margin-top:1rem; border-color:#e24b4a; color:#e24b4a;';
+  d.appendChild(clr);
+  return d;
+}
+
+function tabSettings() {
+  const d = div({ className: 'card' });
+  d.appendChild(div({ className: 'sec-hd' }, ['Notification email']));
+  d.appendChild(div({ style: { fontSize: '13px', color: 'var(--text2)', marginBottom: '12px' } }, [
+    'When a member submits their forms, your device\'s mail app will open pre-filled with their full record. Hit Send to receive it in your inbox.'
+  ]));
+
+  const ef = div({ className: 'fld' });
+  ef.appendChild(h('label', { className: 'lbl', htmlFor: '_ae' }, ['Your email address *']));
+  const inp = h('input', { type: 'email', id: '_ae', placeholder: 'you@udayton.edu' });
+  inp.value = S.cfg.adminEmail || '';
+  ef.appendChild(inp);
+  d.appendChild(ef);
+
+  const saveBtn = btn('Save email', 'btn-primary', () => {
+    const val = inp.value.trim();
+    if (!val || !val.includes('@')) { alert('Please enter a valid email address.'); return; }
+    S.cfg.adminEmail = val;
+    S.cfg.configured = true;
+    saveCfg();
+    alert('Email saved: ' + val);
+  });
+  d.appendChild(saveBtn);
+
+  d.appendChild(div({ className: 'sec-hd', style: { marginTop: '1.5rem' } }, ['Admin password']));
+  const pwBtn = btn('Change password', '', () => {
+    const curr = prompt('Current password:');
+    if (curr !== S.cfg.adminPassword) { alert('Incorrect current password.'); return; }
+    const nw = prompt('New password:');
+    if (!nw) return;
+    S.cfg.adminPassword = nw;
+    saveCfg();
+    alert('Password updated.');
+  });
+  d.appendChild(pwBtn);
+
+  d.appendChild(div({ className: 'sec-hd', style: { marginTop: '1.5rem' } }, ['Hosting & record keeping']));
+  const tips = h('ul', { style: { fontSize: '13px', lineHeight: '2', paddingLeft: '1.2rem', color: 'var(--text2)' } });
+  [
+    'Host this file for free on Netlify: drag the HTML file onto netlify.com/drop and you\'ll get a permanent URL in seconds.',
+    'You can also host on GitHub Pages by pushing the file to a repo and enabling Pages in Settings.',
+    'After each new member submits, log in as officer and hit PDF to download their record.',
+    'Save all PDFs to a secure club Google Drive folder — Club policy requires 3-year retention.',
+    'Submissions are stored in browser localStorage on this device. Always download PDFs as backup.',
+  ].forEach(t => tips.appendChild(h('li', {}, [t])));
+  d.appendChild(tips);
+
+  d.appendChild(div({ className: 'box box-warn', style: { marginTop: '1rem' } }, [
+    h('strong', {}, ['Important:']),
+    ' Submissions stored in browser storage are tied to this device and browser. Download PDFs after each submission for permanent records.'
+  ]));
+  return d;
+}
+
+// ── PDF Print ─────────────────────────────────────────────────────────────────
+function printSub(sub) {
+  const fd = sub.data || {};
+  const w = window.open('', '_blank');
+  if (!w) { alert('Please allow pop-ups to generate the PDF.'); return; }
+  w.document.write(`<!DOCTYPE html>
+<html><head><title>UD BJJ Submission ${sub.id}</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;max-width:740px;margin:40px auto;color:#111;font-size:13px;line-height:1.7;padding:0 20px}
+  h1{font-size:18px;color:#1B3A6B;border-bottom:3px solid #8B0000;padding-bottom:7px;margin-bottom:6px}
+  h2{font-size:12px;color:#1B3A6B;margin:18px 0 5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .meta{font-size:12px;color:#666;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 24px;margin-bottom:4px}
+  .row{font-size:13px;padding:2px 0}
+  .lbl{font-weight:700;color:#333}
+  .chk-summary{background:#f5f7f9;border-radius:5px;padding:10px 14px;font-size:12.5px;line-height:2}
+  .sig-img{border:1px solid #ccc;max-width:380px;border-radius:5px;margin-top:6px;display:block}
+  .footer{margin-top:28px;font-size:11px;color:#999;border-top:1px solid #ddd;padding-top:10px}
+  .confidential{background:#fff8ef;border-left:3px solid #f5a623;padding:7px 12px;font-size:12px;color:#6b4500;margin:14px 0;border-radius:0 4px 4px 0}
+  @media print{body{margin:20px 28px}.no-print{display:none}}
+</style>
+</head><body>
+<h1>University of Dayton BJJ Club — Member Form Submission</h1>
+<div class="meta">
+  Submission ID: <strong>${sub.id}</strong> &nbsp;·&nbsp;
+  Submitted: <strong>${new Date(sub.ts).toLocaleString()}</strong> &nbsp;·&nbsp;
+  Document generated: <strong>${new Date().toLocaleString()}</strong>
+</div>
+<div class="confidential"><strong>CONFIDENTIAL</strong> — Retain for a minimum of 3 years per UD BJJ Club policy. Do not distribute.</div>
+
+<h2>Personal information</h2>
+<div class="grid">
+  <div class="row"><span class="lbl">Full name: </span>${fd.firstName} ${fd.lastName}</div>
+  <div class="row"><span class="lbl">Date of birth: </span>${fd.dob}</div>
+  <div class="row"><span class="lbl">Email: </span>${fd.email}</div>
+  <div class="row"><span class="lbl">Phone: </span>${fd.phone}</div>
+  <div class="row"><span class="lbl">Student ID: </span>${fd.studentId || 'N/A'}</div>
+</div>
+
+<h2>Emergency contact</h2>
+<div class="grid">
+  <div class="row"><span class="lbl">Name: </span>${fd.ecName} (${fd.ecRelation})</div>
+  <div class="row"><span class="lbl">Phone: </span>${fd.ecPhone}</div>
+</div>
+
+<h2>Experience & onboarding</h2>
+<div class="grid">
+  <div class="row"><span class="lbl">BJJ experience: </span>${fd.experience}</div>
+  <div class="row"><span class="lbl">Belt rank: </span>${fd.beltRank}</div>
+  <div class="row"><span class="lbl">Prior gym: </span>${fd.priorGym || 'N/A'}</div>
+  <div class="row"><span class="lbl">Prior grappling arts: </span>${fd.priorArts || 'N/A'}</div>
+</div>
+
+<h2>Medical disclosure</h2>
+<div class="row"><span class="lbl">Conditions / limitations: </span>${fd.medConditions}</div>
+<div class="row"><span class="lbl">Medications: </span>${fd.medications || 'None'}</div>
+
+<h2>Acknowledgments — all confirmed electronically</h2>
+<div class="chk-summary">
+  ✓ &nbsp;Liability Waiver &amp; Release of Liability — <strong>5 of 5 items acknowledged</strong><br>
+  ✓ &nbsp;Assumption of Risk Agreement — <strong>6 of 6 items acknowledged</strong><br>
+  ✓ &nbsp;Code of Conduct — <strong>7 of 7 items acknowledged</strong><br>
+  ✓ &nbsp;Medical clearance responsibility — <strong>acknowledged</strong><br>
+  <strong>Total: 20 / 20 acknowledgments confirmed</strong>
+</div>
+
+<h2>Electronic signature</h2>
+<div class="row">Signing date: <strong>${new Date(sub.ts).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</strong></div>
+${sub.sig ? `<img src="${sub.sig}" class="sig-img" alt="Member electronic signature" />` : '<em>Signature data on file</em>'}
+
+<div class="footer">
+  University of Dayton BJJ Club &nbsp;·&nbsp; Member Portal &nbsp;·&nbsp;
+  Submission ID: ${sub.id} &nbsp;·&nbsp; Generated: ${new Date().toLocaleString()}
+</div>
+
+<div class="no-print" style="margin-top:20px">
+  <button onclick="window.print()" style="padding:8px 20px;font-size:14px;cursor:pointer;background:#1B3A6B;color:#fff;border:none;border-radius:6px">Print / Save as PDF</button>
+</div>
+</body></html>`);
+  w.document.close();
+  setTimeout(() => w.print(), 400);
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+load();
+render();
+</script>
+</body>
+</html>
